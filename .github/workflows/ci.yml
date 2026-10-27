@@ -13,11 +13,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Instalar dependências
-        run: npm install --no-audit --no-fund
+      - name: Instalar dependências do frontend
+        working-directory: apps/frontend
+        run: npm ci --no-audit --no-fund
       - name: Validar TypeScript, testes e build
+        working-directory: apps/frontend
         run: npm run check
       - name: Confirmar ficheiros publicados
+        working-directory: apps/frontend
         run: |
           test -f dist/index.html
           test -f dist/app.js

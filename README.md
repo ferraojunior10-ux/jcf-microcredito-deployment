@@ -1,63 +1,56 @@
-# JCF Microcrédito — Web Demo para Vercel
+# JCF Microcrédito — repositório organizado para deploy
 
-**Versão 1.1.0** · 11 ecrãs · TypeScript · Interface em português (Moçambique) · Moeda MZN.
+Este repositório está estruturado como um monorepo para separar a aplicação web das futuras áreas de servidor, dados e infraestrutura.
 
-> **DEMONSTRAÇÃO PÚBLICA:** Esta é uma interface demonstrativa, **não** um sistema financeiro de produção. Não inserir dados pessoais ou financeiros reais. Não existe servidor de base de dados, autenticação, permissões, processamento de dinheiro ou partilha entre utilizadores. As operações são simulações guardadas no armazenamento local do navegador.
+> **Estado atual:** apenas o frontend demonstrativo está implementado. Não existe backend, base de dados, autenticação real nem processamento de pagamentos. Não introduza dados pessoais ou financeiros reais. A interface usa dados de demonstração guardados no `localStorage` do navegador.
 
-## Ecrãs incluídos
+## Estrutura
 
-1. Painel de controlo
-2. Clientes
-3. Solicitações de crédito
-4. Empréstimos
-5. Pagamentos
-6. Cobranças
-7. Garantias
-8. Contratos
-9. Relatórios (exportação CSV demonstrativa)
-10. Equipa e acessos (visualização, sem permissões efetivas)
-11. Definições
-
-## Publicar na Vercel
-
-O conteúdo do ZIP deve estar **na raiz** do repositório GitHub: `package.json`, `index.html`, `src/`, `public/`, `scripts/`, `vercel.json`.
-
-1. Extrair o ZIP e abrir a pasta `JCF-Microcredito-Vercel` no VS Code.
-2. Enviar o código a um repositório GitHub novo ou vazio. Não fazer `git push --force` sobre um repositório existente.
-3. Na Vercel, selecionar **Add New → Project → Import Git Repository**.
-4. Configurar **Framework Preset: Other**, **Root Directory: `./`**, **Build Command: `npm run build`**, **Output Directory: `dist`**. O ficheiro `vercel.json` já define as duas últimas opções.
-5. Confirmar Deploy. Quando aparecer **Ready**, abrir o domínio indicado pela Vercel (por exemplo `nomedoprojeto.vercel.app`, atribuído pela plataforma, não definido aqui).
-6. Confirmar o dashboard e as 11 áreas, em desktop e telemóvel. Testar criar um cliente **fictício** e atualizar a página. Os dados não serão sincronizados noutros navegadores.
-
-Ver [GUIA-DEPLOY-VERCEL.md](GUIA-DEPLOY-VERCEL.md) para comandos Git exatos e diagnóstico.
-
-## Testar no Windows / VS Code
-
-Requer Node.js 20.19+ ou 22+, npm e acesso ao registo npm.
-
-```powershell
-npm install
-npm run check
-npm start
+```text
+.
+├── apps/
+│   ├── frontend/             # Aplicação TypeScript, testes e configuração Vercel
+│   └── backend/              # Orientação para o futuro serviço API (a implementar)
+├── database/
+│   └── migrations/           # Migrações SQL (a implementar)
+├── docs/                     # Guias de deploy e checklist de produção
+├── infra/                    # Notas de infraestrutura e ambientes
+└── .github/workflows/        # CI do repositório
 ```
 
-Aceder a `http://localhost:4173`. O build web é `dist/`. **Não é necessário abrir HTML por duplo clique**; Vercel disponibiliza `index.html` através do endereço online, como qualquer aplicação web.
+O frontend implementado inclui 11 ecrãs demonstrativos, em português de Moçambique e moeda MZN. Consulte [`apps/frontend/README.md`](apps/frontend/README.md) para detalhes da aplicação.
 
-## Verificações automáticas
+## Executar o frontend localmente
 
-O GitHub Actions corre `npm ci` quando houver um `package-lock.json` ou `npm install` caso contrário, depois `npm run check`, conferindo TypeScript, seis testes e o build da pasta `dist/`.
+Requer Node.js `20.19+` (Node 22 recomendado) e npm. A partir da raiz do repositório:
 
-## Implementação técnica
+```bash
+cd apps/frontend
+npm ci
+npm run check
+npm run dev
+```
 
-- Frontend: TypeScript e módulos JavaScript nativos.
-- Navegação: rotas de hash (`#/clientes`), funcionam em hospedagem estática sem reescritas.
-- Hosting: site estático na Vercel; sem funções de servidor.
-- Dados: gerados em `src/data.ts`; guardados via `localStorage` no navegador.
-- Segurança demonstrativa: cabeçalhos HTTP, CSP e proibição de indexação. **Estas medidas não substituem controlo de acesso real.**
-- `preview-dashboard.png` é uma ilustração; `CAPTURA-DASHBOARD-REAL.png`, se incluída, é uma captura real de teste.
+Abra [http://localhost:4173](http://localhost:4173). O comando `dev` compila a aplicação e inicia o servidor local. O resultado de build é escrito em `apps/frontend/dist/` e não deve ser versionado.
 
-## Limites para produção financeira
+## Deploy na Vercel
 
-A interface pode ficar online, mas **não pode gerir créditos reais** sem: banco de dados PostgreSQL, API, login seguro e MFA, permissões por função, validação de documentos e consentimento, auditoria imutável, cálculo regulado de juros/prestações/mora, integrações seguras de pagamentos, reconciliação, backups, monitorização, testes end-to-end e revisão jurídica. Ver [CHECKLIST-PRODUCAO.md](CHECKLIST-PRODUCAO.md).
+Ao importar o repositório, configure **Root Directory** como `apps/frontend`. O `vercel.json` da aplicação define o comando `npm run build` e o diretório de saída `dist`.
 
-Nenhum `push`, merge ou deploy foi executado ao preparar este ZIP.
+| Configuração | Valor |
+|---|---|
+| Framework Preset | `Other` |
+| Root Directory | `apps/frontend` |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Install Command | `npm install` ou o padrão detetado pela Vercel |
+
+O passo a passo está em [`docs/DEPLOY-VERCEL.md`](docs/DEPLOY-VERCEL.md).
+
+## Áreas ainda não implementadas
+
+- `apps/backend/`: não contém uma API executável; o README local descreve o limite atual e o trabalho necessário.
+- `database/migrations/`: ainda não há esquema SQL nem migrações. A escolha do modelo e das regras de negócio deve preceder a primeira migração.
+- `infra/`: documenta a configuração atual. Não há infraestrutura de backend ou base de dados provisionada neste repositório.
+
+A checklist de requisitos antes de qualquer uso operacional está em [`docs/CHECKLIST-PRODUCAO.md`](docs/CHECKLIST-PRODUCAO.md). A aplicação atual é apenas uma demonstração estática e não está preparada para gerir crédito real.
