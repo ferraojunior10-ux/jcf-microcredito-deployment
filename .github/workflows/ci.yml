@@ -1,0 +1,25 @@
+name: JCF Web — testes e build
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar dependências
+        run: npm install --no-audit --no-fund
+      - name: Validar TypeScript, testes e build
+        run: npm run check
+      - name: Confirmar ficheiros publicados
+        run: |
+          test -f dist/index.html
+          test -f dist/app.js
+          test -f dist/data.js
+          test -f dist/public/styles.css
